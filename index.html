@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GODMIND FLEXI V8 DOMINATOR - ENG ULTRA</title>
+    <style>
+        :root {
+            --deep-dark: #0a0b10;
+            --cyber-cyan: #00f3ff;
+            --cyber-purple: #bd00ff;
+            --glass-bg: rgba(16, 18, 27, 0.7);
+            --glass-border: rgba(0, 191, 255, 0.4);
+            --text-primary: #ffffff;
+            --text-secondary: #707593;
+            --gold: #ffea00;
+            --neon-red: #ff003c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background: #00040a;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .header { text-align: center; border-bottom: 2px solid var(--neon-red); padding-bottom: 10px; margin-bottom: 25px; }
+        .header h1 {
+            font-size: 1.6rem; font-weight: 900; letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--cyber-cyan), var(--cyber-purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .header p { color: var(--cyber-cyan); font-size: 0.75rem; letter-spacing: 4px; margin-top: 4px; text-transform: uppercase; }
+
+        .status-badges { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+        .badge {
+            flex: 1; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(0, 191, 255, 0.2);
+            padding: 8px; border-radius: 12px; text-align: center; font-size: 0.7rem; font-weight: 600; color: var(--cyber-cyan);
+        }
+        .badge span { display: block; color: #fff; font-size: 0.85rem; margin-top: 2px; font-family: monospace; }
+
+        .main-panel {
+            background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 20px; padding: 25px 20px; text-align: center; margin-bottom: 25px;
+        }
+
+        .timer-box { font-size: 2.8rem; font-weight: 800; color: var(--gold); font-family: monospace; }
+        .period-box { font-size: 0.85rem; color: rgba(255,255,255,0.4); margin-bottom: 15px; letter-spacing: 1px; }
+        .signal-output { font-size: 4.5rem; font-weight: 900; color: var(--cyber-cyan); letter-spacing: 4px; transition: all 0.3s ease; margin: 10px 0; }
+        
+        .signal-output.BIG { color: var(--gold); text-shadow: 0 0 25px rgba(255, 234, 0, 0.6); }
+        .signal-output.SMALL { color: #00ff41; text-shadow: 0 0 25px rgba(0, 255, 65, 0.6); }
+
+        .num-title { font-size: 0.7rem; color: var(--gold); margin-top: 15px; text-transform: uppercase; letter-spacing: 1px;}
+        .num-row { display: flex; justify-content: center; gap: 20px; margin-top: 8px; }
+        .num-circle { width: 45px; height: 45px; line-height: 45px; border: 2px solid var(--gold); border-radius: 50%; font-weight: 900; background: rgba(0,0,0,0.6); color: var(--gold); font-size: 1.1rem; font-family: monospace; }
+
+        .meta-container {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.05);
+        }
+        .accuracy-meter { text-align: left; }
+        .accuracy-meter div { font-size: 0.7rem; color: var(--text-secondary); }
+        .accuracy-meter span { font-size: 1.1rem; font-weight: 700; color: var(--cyber-cyan); }
+
+        .pulse-light { width: 8px; height: 8px; background-color: #ff3e6c; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #ff3e6c; }
+        .pulse-light.active { background-color: #00e676; box-shadow: 0 0 10px #00e676; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(0.9); opacity: 0.6; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(0.9); opacity: 0.6; } }
+
+        .history-section { margin-top: 10px; }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .history-header h3 { font-size: 0.8rem; color: var(--cyber-cyan); letter-spacing: 1px; }
+        .clear-btn { background: rgba(255, 0, 60, 0.1); border: 1px solid var(--neon-red); color: var(--neon-red); font-size: 0.65rem; font-weight: bold; padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+
+        .history-table-wrapper { max-height: 220px; overflow-y: auto; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.75rem; text-align: center; }
+        th { background: rgba(0, 4, 10, 0.8); padding: 10px; color: var(--cyber-cyan); font-weight: bold; position: sticky; top: 0; border-bottom: 1px solid var(--glass-border); z-index: 10; }
+        td { padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-family: monospace; }
+        
+        .row-big { color: var(--gold); font-weight: bold; }
+        .row-small { color: #00ff41; font-weight: bold; }
+        .win { color: #00ff41; font-weight: bold; }
+        .loss { color: var(--neon-red); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>V8 DOMINATOR</h1>
+        <p>1M Live Matrix Engine</p>
+    </div>
+
+    <div class="status-badges">
+        <div class="badge">SERVER STATUS<span id="engine-status">SYNCING</span></div>
+        <div class="badge">MARTINGALE<span id="martingale-level">LVL 1 (1X)</span></div>
+        <div class="badge">SYSTEM MODE<span id="system-mode">STABLE</span></div>
+    </div>
+
+    <div class="main-panel">
+        <div class="timer-box" id="timer">00:00</div>
+        <div class="period-box" id="period-display">PERIOD: Loading Live Market...</div>
+        
+        <div style="font-size: 0.7rem; color: var(--text-secondary); letter-spacing: 2px; text-transform: uppercase;">PREDICTED SIGNAL</div>
+        <div class="signal-output" id="signal-text">INIT</div>
+
+        <div class="num-title">OPPOSITE CATEGORY NUMBERS:</div>
+        <div class="num-row" id="numRow">
+            <div class="num-circle">?</div>
+            <div class="num-circle">?</div>
+        </div>
+
+        <div class="meta-container">
+            <div class="accuracy-meter">
+                <div>CONFIDENCE RATE</div>
+                <span id="confidence-text">00.00%</span>
+            </div>
+            <div>
+                <span class="pulse-light" id="pulse-indicator"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <div class="history-header">
+            <h3>📜 NEURAL HISTORY (MAX 100)</h3>
+            <button class="clear-btn" onclick="clearLogs()">CLEAR LOG</button>
+        </div>
+        <div class="history-table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>PERIOD</th>
+                        <th>ACTUAL</th>
+                        <th>PREDICTION</th>
+                        <th>RESULT</th>
+                    </tr>
+                </thead>
+                <tbody id="history-rows"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1M Live GET Endpoint Configuration 
+    const API_URL = "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";
+    
+    let lastProcessedPeriod = "";
+    let lastPrediction = "";
+    let winStreak = 0;
+    let lossStreak = 0;
+    let martiLevel = 1;
+    let coolDownRounds = 0;
+    let targetNums = [];
+    let logsArray = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadLogsFromStorage();
+        initEngineLoop();
+        setInterval(initEngineLoop, 2000); // 2 Seconds polling interval
+    });
+
+    async function initEngineLoop() {
+        try {
+            // Re-Injected the legendary GET anti-blocking protocol (?t=Date.now)
+            const response = await fetch(API_URL + '?t=' + Date.now(), {
+                method: 'GET'
+            });
+            const data = await response.json();
+            
+            if (data && data.data && data.data.list && data.data.list.length > 0) {
+                const list = data.data.list;
+                const latestRecord = list[0];
+                const currentPeriod = String(latestRecord.issueNumber);
+                const currentNum = parseInt(latestRecord.number);
+                const currentResult = currentNum >= 5 ? "BIG" : "SMALL";
+                
+                updateCountdownTimers();
+                
+                document.getElementById('period-display').innerText = "PERIOD: " + (BigInt(currentPeriod) + 1n).toString();
+                document.getElementById('pulse-indicator').className = "pulse-light active";
+                document.getElementById('engine-status').innerText = "LIVE SYNC";
+
+                if (currentPeriod !== lastProcessedPeriod) {
+                    if (lastProcessedPeriod !== "") {
+                        processRoundResult(lastProcessedPeriod, currentResult, currentNum);
+                    }
+                    
+                    lastProcessedPeriod = currentPeriod;
+                    
+                    // Core 6-Pillar Intelligence Processing
+                    const nextPrediction = execute6PillarFusion(list);
+                    
+                    lastPrediction = nextPrediction;
+                    const signalEl = document.getElementById('signal-text');
+                    signalEl.className = "signal-output " + nextPrediction;
+                    signalEl.innerText = nextPrediction;
+
+                    // Display Opposite Numbers instantly
+                    document.getElementById('numRow').innerHTML = `
+                        <div class="num-circle">${targetNums[0]}</div>
+                        <div class="num-circle">${targetNums[1]}</div>
+                    `;
+                }
+            }
+        } catch (error) {
+            console.error("Matrix Sync Error:", error);
+            document.getElementById('engine-status').innerText = "RECONNECT";
+            document.getElementById('pulse-indicator').className = "pulse-light";
+        }
+    }
+
+    function updateCountdownTimers() {
+        const rem = 60 - new Date().getSeconds();
+        document.getElementById('timer').innerText = `00:${rem < 10 ? '0' + rem : rem}`;
+        document.getElementById('timer').style.color = rem <= 5 ? "#ff003c" : "#ffea00";
+    }
+
+    function execute6PillarFusion(historyList) {
+        if (coolDownRounds > 0) {
+            coolDownRounds--;
+            document.getElementById('system-mode').innerText = "COOLDOWN";
+            return "SKIP";
+        }
+        document.getElementById('system-mode').innerText = "STABLE";
+
+        let samples = historyList.slice(0, 12).map(item => parseInt(item.number) >= 5 ? "BIG" : "SMALL");
+        let last5Nums = historyList.slice(0, 5).map(item => parseInt(item.number));
+        
+        let voteBig = 0;
+        let voteSmall = 0;
+
+        // Pillar 1 & 5: Dragon Run vs Smart Reverse
+        if (lossStreak >= 2) {
+            if(samples[0] === "BIG") voteSmall += 2.0; else voteBig += 2.0;
+        } else {
+            if (samples[0] === samples[1] && samples[1] === samples[2]) {
+                if(samples[0] === "BIG") voteBig += 2.5; else voteSmall += 2.5;
+            } else {
+                if(samples[0] === "BIG") voteSmall += 1.5; else voteBig += 1.5;
+            }
+        }
+
+        // Pillar 2: Frequency Pool Analysis
+        let bigCount = samples.slice(0, 10).filter(x => x === "BIG").length;
+        let smallCount = 10 - bigCount;
+        if (bigCount > smallCount) voteSmall += 1.0; else if (smallCount > bigCount) voteBig += 1.0;
+
+        // Pillar 6: Fibonacci Integration
+        const fibWeights = [5, 3, 2, 1, 1];
+        let fibBigScore = 0, fibSmallScore = 0;
+        for (let i = 0; i < 5; i++) {
+            if (samples[i] === "BIG") fibBigScore += fibWeights[i];
+            else fibSmallScore += fibWeights[i];
+        }
+        voteBig += (fibBigScore * 0.2);
+        voteSmall += (fibSmallScore * 0.2);
+
+        // 12-Period Balance Validation
+        let critical12Big = samples.filter(x => x === "BIG").length;
+        if (critical12Big >= 9) voteSmall += 4.5; else if ((12 - critical12Big) >= 9) voteBig += 4.5;
+
+        let finalDecision = voteBig >= voteSmall ? "BIG" : "SMALL";
+        
+        // Target Category Math Formula
+        const numSum = last5Nums.reduce((a, b) => a + b, 0);
+        if (finalDecision === "BIG") {
+            targetNums = (numSum > 20) ? [0, 2] : [1, 3];
+        } else {
+            targetNums = (numSum < 25) ? [7, 9] : [6, 8];
+        }
+
+        let diff = Math.abs(voteBig - voteSmall);
+        let calcConf = Math.min(98.00, 55.00 + (diff * 6.5));
+        document.getElementById('confidence-text').innerText = calcConf.toFixed(2) + "%";
+
+        return finalDecision;
+    }
+
+    function processRoundResult(period, actualResult, actualNum) {
+        if (!lastPrediction || lastPrediction === "SKIP" || lastPrediction === "INIT") return;
+
+        // Condition checking including target category matrix numbers
+        let outcome = (lastPrediction === actualResult || targetNums.includes(actualNum)) ? "WIN" : "LOSS";
+
+        if (outcome === "WIN") {
+            winStreak++;
+            lossStreak = 0;
+            martiLevel = 1;
+        } else {
+            lossStreak++;
+            winStreak = 0;
+            martiLevel = Math.min(4, martiLevel + 1);
+            
+            if (lossStreak >= 3) {
+                coolDownRounds = 2; 
+                martiLevel = 1; 
+            }
+        }
+
+        document.getElementById('martingale-level').innerText = `LVL ${martiLevel} (${getMultiplierText(martiLevel)})`;
+
+        const logEntry = {
+            period: period,
+            actual: `${actualResult}(${actualNum})`,
+            pred: lastPrediction,
+            res: outcome
+        };
+
+        logsArray.unshift(logEntry);
+        if (logsArray.length > 100) logsArray.pop();
+
+        saveLogsToStorage();
+        renderLogsTable();
+    }
+
+    function getMultiplierText(lvl) {
+        const multipliers = [1, "1X", "3X", "9X", "27X"];
+        return multipliers[lvl] || "1X";
+    }
+
+    function renderLogsTable() {
+        const tbody = document.getElementById('history-rows');
+        tbody.innerHTML = "";
+
+        logsArray.forEach(item => {
+            const row = document.createElement('tr');
+            const actualClass = item.actual.includes("BIG") ? "row-big" : "row-small";
+            const predClass = item.pred === "BIG" ? "row-big" : "row-small";
+            const resClass = item.res === "WIN" ? "win" : "loss";
+
+            row.innerHTML = `
+                <td>${item.period.slice(-4)}</td>
+                <td class="${actualClass}">${item.actual}</td>
+                <td class="${predClass}">${item.pred}</td>
+                <td class="${resClass}">${item.res}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function saveLogsToStorage() { localStorage.setItem('v8_dominator_fixed_logs', JSON.stringify(logsArray)); }
+    function loadLogsFromStorage() {
+        const stored = localStorage.getItem('v8_dominator_fixed_logs');
+        if (stored) {
+            try { logsArray = JSON.parse(stored); renderLogsTable(); } catch (e) { logsArray = []; }
+        }
+    }
+
+    function clearLogs() {
+        if(confirm("Do you want to completely clear the neural history log table?")) {
+            logsArray = []; saveLogsToStorage(); renderLogsTable();
+            lossStreak = 0; winStreak = 0; martiLevel = 1;
+            document.getElementById('martingale-level').innerText = "LVL 1 (1X)";
+        }
+    }
+</script>
+</body>
+</html>
